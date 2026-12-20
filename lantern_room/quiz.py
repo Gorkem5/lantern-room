@@ -4,13 +4,14 @@ import random
 import time
 from dataclasses import dataclass, field
 
+from .lights import load_lights
 from .notation import COLOURS, Characteristic, ParseError, parse
 from .render import describe, strip_for
 from .timeline import TimelineError, build, same_light
 
-KINDS = ("decode", "encode", "watch")
-BASE = {"decode": 50, "encode": 100, "watch": 150}
-TIME_LIMIT = {"decode": 15, "encode": 30, "watch": 30}
+KINDS = ("decode", "encode", "watch", "identify")
+BASE = {"decode": 50, "encode": 100, "watch": 150, "identify": 120}
+TIME_LIMIT = {"decode": 15, "encode": 30, "watch": 30, "identify": 25}
 HINT_COST = 0.25
 MAX_HINTS = 2
 STREAK_STEP = 0.1
@@ -104,6 +105,7 @@ class Question:
     prompt: str
     choices: list = field(default_factory=list)  # decode only, descriptions
     right_choice: int = 0
+    reveal: str = ""  # extra line shown after answering
 
     def hint(self, n):
         a = self.answer
@@ -118,7 +120,32 @@ class Question:
         return ", ".join(parts)
 
 
-def make_question(kind, rng, level=1):
+def _identify_question(rng, lights):
+    """Pick a light from the list and three others that look different."""
+    target = rng.choice(lights)
+    others = [l for l in lights if l is not target and not same_light(l.characteristic, target.characteristic)]
+    picks = rng.sample(others, 3) + [target]
+    rng.shuffle(picks)
+    prompt = (
+        f"Night watch. Somewhere off {target.region} you pick up this light:\n\n  "
+        + strip_for(target.characteristic)
+        + "\n\nWhich one is it?"
+    )
+    return Question(
+        "identify",
+        target.characteristic,
+        prompt,
+        [l.name for l in picks],
+        picks.index(target),
+        reveal=target.summary(),
+    )
+
+
+def make_question(kind, rng, level=1, lights=None):
+    if kind == "identify":
+        if not lights:
+            raise ValueError("identify questions need a light list")
+        return _identify_question(rng, lights)
     c = random_light(rng, level)
     if kind == "decode":
         options = [describe(c)]
@@ -154,13 +181,15 @@ class Result:
     hints_used: int = 0
 
 
-def run_session(rounds, kinds=KINDS, level=1, rng=None, inp=input, out=print, clock=time.monotonic):
+def run_session(rounds, kinds=KINDS, level=1, rng=None, inp=input, out=print, clock=time.monotonic, lights=None):
     rng = rng or random.Random()
+    if lights is None and "identify" in kinds:
+        lights = load_lights()
     res = Result()
     streak = 0
     for n in range(1, rounds + 1):
         kind = rng.choice(list(kinds))
-        q = make_question(kind, rng, level)
+        q = make_question(kind, rng, level, lights)
         out(f"\n--- Question {n}/{rounds} ({kind}) ---")
         out(q.prompt)
         if q.choices:
@@ -216,5 +245,7 @@ def run_session(rounds, kinds=KINDS, level=1, rng=None, inp=input, out=print, cl
         else:
             streak = 0
             out(f"no. it was {q.answer.format()}  ({describe(q.answer)})")
+        if q.reveal:
+            out(f"  {q.reveal}")
         res.score += pts
     return res
