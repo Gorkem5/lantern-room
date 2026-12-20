@@ -19,6 +19,26 @@ def test_strip_coloured():
     assert s == ".RRR"
 
 
+def test_three_colour_alternating_is_not_huge():
+    s = strip_for(parse("Al.WRG 20s"))
+    assert len(s) <= 80
+    assert set(s) == {"#", "R", "G"}
+    # roughly a third each
+    assert abs(s.count("#") - s.count("G")) <= 2
+
+
+def test_no_strip_is_wider_than_the_limit():
+    from lantern_room.lights import load_lights
+
+    for l in load_lights():
+        for cycles in (1,):
+            assert len(strip_for(l.characteristic, cycles=cycles)) <= 80, l.name
+
+
+def test_long_quick_group_stays_narrow():
+    assert len(strip_for(parse("Q(9)+LFl W 20s"), cycles=1)) <= 80
+
+
 def test_default_cycles_cover_about_eight_seconds():
     assert strip_for(parse("Fl W 5s")).count("|") == 1
     assert strip_for(parse("Fl W 10s")).count("|") == 0

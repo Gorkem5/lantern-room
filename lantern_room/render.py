@@ -5,6 +5,8 @@ import math
 from .notation import COLOURS, RHYTHM_NAMES, Characteristic
 from .timeline import Timeline, build
 
+MAX_CELLS = 80
+
 LIT = {"W": "#", "R": "R", "G": "G", "Y": "Y", "Bu": "B", "Vi": "V", "Or": "O"}
 
 
@@ -55,7 +57,12 @@ def _auto_res(tl: Timeline):
     g = max(g, 50)
     # split further if the cells would be coarser than half a second
     k = math.ceil(g / 500)
-    return g / k / 1000
+    res = g / k / 1000
+    if tl.period / res > MAX_CELLS:
+        # boundaries don't line up nicely (Al.WRG 20s) or it's a long period of
+        # quick flashes: settle for an approximate strip instead of a huge one
+        res = tl.period / MAX_CELLS
+    return res
 
 
 def render_strip(tl: Timeline, cycles=None, res=None) -> str:
