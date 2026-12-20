@@ -51,22 +51,27 @@ def random_light(rng, level=1):
         groups = ()
         period = None
         morse = None
+        then = None
         if rhythm in ("Fl", "LFl", "Oc"):
             groups = (rng.choice(GROUP_SIZES[level]),)
             period = rng.choice(PERIODS)
+            if level == 3 and rhythm in ("Fl", "Oc") and rng.random() < 0.3:
+                groups = rng.choice([(2, 1), (3, 1), (2, 2)])
         elif rhythm == "Iso":
             period = rng.choice([2, 4, 6, 8])
         elif rhythm in ("Q", "VQ"):
             if rng.random() < 0.5:
                 groups = (rng.choice([3, 6, 9]),)
                 period = rng.choice([10, 15, 20])
+                if level == 3 and rhythm == "Q" and groups[0] in (6, 9) and rng.random() < 0.5:
+                    then = "LFl"
         elif rhythm == "Al":
             colours = rng.choice([("W", "R"), ("W", "G"), ("R", "G"), ("W", "R", "G")])
             period = rng.choice([10, 12, 15, 20])
         elif rhythm == "Mo":
             morse = rng.choice(["A", "B", "D", "K", "U"])
             period = rng.choice([8, 10, 15, 20])
-        c = Characteristic(rhythm, groups, colours, period, morse)
+        c = Characteristic(rhythm, groups, colours, period, morse, then)
         try:
             build(c)
         except TimelineError:
@@ -114,6 +119,8 @@ class Question:
         parts = []
         if a.groups:
             parts.append("group of " + "+".join(map(str, a.groups)))
+        if a.then:
+            parts.append("ends with a long flash")
         if a.period:
             parts.append(f"period {a.period:g}s")
         parts.append("colour " + "/".join(COLOURS[x] for x in a.colours))
