@@ -2,7 +2,7 @@ import argparse
 import random
 import sys
 
-from . import quiz
+from . import quiz, scores
 from .lights import LightListError, load_lights
 from .notation import ParseError, parse
 from .render import describe, render_strip
@@ -44,6 +44,22 @@ def cmd_quiz(args):
         return 2
     print()
     print(f"Score: {res.score}   correct: {res.correct}/{res.asked}   best streak: {res.best_streak}")
+    if res.asked and not args.no_save:
+        entry = {
+            "name": args.name,
+            "score": res.score,
+            "correct": res.correct,
+            "asked": res.asked,
+            "level": args.level,
+        }
+        rank = scores.add_score(entry, args.scores)
+        if rank:
+            print(f"That's #{rank} on the scoreboard.")
+    return 0
+
+
+def cmd_scores(args):
+    print(scores.format_scores(scores.load_scores(args.scores)))
     return 0
 
 
@@ -68,7 +84,14 @@ def main(argv=None):
     qp.add_argument("--level", type=int, choices=[1, 2, 3], default=1)
     qp.add_argument("--seed", type=int, default=None)
     qp.add_argument("--lights", help="json light list for identify questions (default: bundled list)")
+    qp.add_argument("--name", default="anon", help="name for the scoreboard")
+    qp.add_argument("--scores", help="scoreboard file (default: under XDG data dir)")
+    qp.add_argument("--no-save", action="store_true", help="don't record this run")
     qp.set_defaults(func=cmd_quiz)
+
+    scp = sub.add_parser("scores", help="show the scoreboard")
+    scp.add_argument("--scores", help="scoreboard file")
+    scp.set_defaults(func=cmd_scores)
 
     lp = sub.add_parser("lights", help="list the bundled (made up) lights")
     lp.add_argument("--file", help="use your own json list instead")
