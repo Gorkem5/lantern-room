@@ -30,10 +30,17 @@ def test_isophase_and_occulting():
     assert parse("Oc(3) R 12s").groups == (3,)
 
 
-def test_quick_without_period():
-    c = parse("Q(3)")
+def test_quick():
+    c = parse("Q")
     assert c.period is None
-    assert c.groups == (3,)
+    assert parse("Q(3) 10s").groups == (3,)
+
+
+def test_quick_period_rules():
+    with pytest.raises(ParseError):
+        parse("Q(3)")
+    with pytest.raises(ParseError):
+        parse("VQ W 10s")
 
 
 def test_morse():

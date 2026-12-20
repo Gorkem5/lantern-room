@@ -158,7 +158,10 @@ def parse(text):
         if period is not None:
             raise ParseError("fixed lights have no period")
     elif rhythm in ("Q", "VQ", "UQ"):
-        pass
+        if groups and period is None:
+            raise ParseError(f"{rhythm}({groups[0]}) needs a period, like 10s")
+        if not groups and period is not None:
+            raise ParseError(f"{rhythm} without a group has no period")
     elif period is None:
         raise ParseError(f"{rhythm} needs a period, like 10s")
     if period is not None and period <= 0:

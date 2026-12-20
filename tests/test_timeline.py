@@ -75,3 +75,9 @@ def test_does_not_fit():
         build(parse("Fl(4) W 5s"))
     with pytest.raises(TimelineError):
         build(parse("Fl W 1s"))
+    with pytest.raises(TimelineError):
+        build(parse("Oc(3) W 4s"))
+
+
+def test_long_flash_group():
+    assert spans("LFl(2) W 20s") == [(0.0, 3.0), (4.0, 7.0)]
