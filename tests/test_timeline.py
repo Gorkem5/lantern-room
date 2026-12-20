@@ -48,6 +48,19 @@ def test_morse_a():
     assert spans("Mo(A) W 8s") == [(0.0, 0.5), (1.0, 2.5)]
 
 
+def test_morse_other_letters():
+    assert spans("Mo(U) W 8s") == [(0.0, 0.5), (1.0, 1.5), (2.0, 3.5)]
+    assert spans("Mo(E) W 4s") == [(0.0, 0.5)]
+    assert spans("Mo(T) W 4s") == [(0.0, 1.5)]
+
+
+def test_every_morse_letter_builds_in_ten_seconds():
+    import string
+
+    for ch in string.ascii_uppercase:
+        build(parse(f"Mo({ch}) W 10s"))
+
+
 def test_alternating_colours():
     tl = build(parse("Al.WR 10s"))
     assert [(s.start, s.end, s.colour) for s in tl.segments] == [(0.0, 5.0, "W"), (5.0, 10.0, "R")]

@@ -28,7 +28,13 @@ RHYTHM_NAMES = {
     "Al": "alternating",
 }
 
-MORSE = {"A": ".-", "B": "-...", "D": "-..", "K": "-.-", "U": "..-"}  # TODO more letters, see #9
+MORSE = {
+    "A": ".-", "B": "-...", "C": "-.-.", "D": "-..", "E": ".", "F": "..-.",
+    "G": "--.", "H": "....", "I": "..", "J": ".---", "K": "-.-", "L": ".-..",
+    "M": "--", "N": "-.", "O": "---", "P": ".--.", "Q": "--.-", "R": ".-.",
+    "S": "...", "T": "-", "U": "..-", "V": "...-", "W": ".--", "X": "-..-",
+    "Y": "-.--", "Z": "--..",
+}
 
 _COLOUR_RE = re.compile(r"W|R|G|Y|Bu|Vi|Or")
 
@@ -114,7 +120,7 @@ def parse(text):
         if rhythm == "Mo":
             morse = arg.upper()
             if morse not in MORSE:
-                raise ParseError(f"no morse letter {arg!r} (only {''.join(MORSE)} so far)")
+                raise ParseError(f"no morse letter {arg!r}, use a single letter A-Z")
         elif rhythm in ("F", "Iso", "Al"):
             raise ParseError(f"{rhythm} can't have a group")
         else:

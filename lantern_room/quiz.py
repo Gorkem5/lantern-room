@@ -69,7 +69,7 @@ def random_light(rng, level=1):
             colours = rng.choice([("W", "R"), ("W", "G"), ("R", "G"), ("W", "R", "G")])
             period = rng.choice([10, 12, 15, 20])
         elif rhythm == "Mo":
-            morse = rng.choice(["A", "B", "D", "K", "U"])
+            morse = rng.choice("ABCDGKMNOPRSTUXZ")
             period = rng.choice([8, 10, 15, 20])
         c = Characteristic(rhythm, groups, colours, period, morse, then)
         try:
