@@ -31,8 +31,7 @@ def test_no_strip_is_wider_than_the_limit():
     from lantern_room.lights import load_lights
 
     for l in load_lights():
-        for cycles in (1,):
-            assert len(strip_for(l.characteristic, cycles=cycles)) <= 80, l.name
+        assert len(strip_for(l.characteristic, cycles=1)) <= 80, l.name
 
 
 def test_long_quick_group_stays_narrow():
