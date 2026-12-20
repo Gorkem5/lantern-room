@@ -19,6 +19,11 @@ def test_strip_coloured():
     assert s == ".RRR"
 
 
+def test_default_cycles_cover_about_eight_seconds():
+    assert strip_for(parse("Fl W 5s")).count("|") == 1
+    assert strip_for(parse("Fl W 10s")).count("|") == 0
+
+
 def test_strip_quick_gets_fine_resolution():
     s = render_strip(build(parse("Q W")), cycles=1)
     assert s.count("#") == 3
@@ -27,7 +32,8 @@ def test_strip_quick_gets_fine_resolution():
 
 def test_describe():
     assert describe(parse("Fl(2) W 10s")) == "Group flashing (2), white, every 10 seconds"
-    assert describe(parse("Fl R 1.5s".replace("1.5s", "5s"))) == "Flashing, red, every 5 seconds"
+    assert describe(parse("Fl R 5s")) == "Flashing, red, every 5 seconds"
+    assert describe(parse("Al.WRG 12s")) == "Alternating white, red and green, every 12 seconds"
     assert describe(parse("F G")) == "Fixed green light"
     assert describe(parse("Al.WR 15s")) == "Alternating white and red, every 15 seconds"
     assert describe(parse("Mo(A) W 8s")) == "Morse code 'A', white, every 8 seconds"

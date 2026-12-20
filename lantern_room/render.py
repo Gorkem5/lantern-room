@@ -12,13 +12,18 @@ def _seconds(p):
     return f"{p:g} second" + ("" if p == 1 else "s")
 
 
+def _join(words):
+    if len(words) <= 2:
+        return " and ".join(words)
+    return ", ".join(words[:-1]) + " and " + words[-1]
+
+
 def describe(c: Characteristic) -> str:
     colour_names = [COLOURS[x] for x in c.colours]
     if c.rhythm == "F":
         return f"Fixed {colour_names[0]} light"
     if c.rhythm == "Al":
-        cols = " and ".join(colour_names) if len(colour_names) == 2 else ", ".join(colour_names[:-1]) + " and " + colour_names[-1]
-        return f"Alternating {cols}, every {_seconds(c.period)}"
+        return f"Alternating {_join(colour_names)}, every {_seconds(c.period)}"
     if c.rhythm == "Mo":
         return f"Morse code '{c.morse}', {colour_names[0]}, every {_seconds(c.period)}"
     if c.rhythm == "Iso":
@@ -52,7 +57,11 @@ def _auto_res(tl: Timeline):
 
 
 def render_strip(tl: Timeline, cycles=None, res=None) -> str:
-    """One char per `res` seconds, '.' for dark, '|' between cycles."""
+    """One char per `res` seconds, '.' for dark, '|' between cycles.
+
+    By default enough cycles are drawn to cover about 8 seconds, so short
+    periods repeat and long ones show a single cycle.
+    """
     if res is None:
         res = _auto_res(tl)
     if cycles is None:

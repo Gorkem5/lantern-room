@@ -3,7 +3,7 @@ import sys
 
 from .notation import ParseError, parse
 from .render import describe, render_strip
-from .timeline import TimelineError, build, QUICK
+from .timeline import TimelineError, build
 
 
 def cmd_show(args):
