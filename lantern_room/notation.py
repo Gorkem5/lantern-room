@@ -96,7 +96,10 @@ def parse(text):
         raise ParseError(f"can't read {head!r}")
     rhythm, arg, al_colours = m.groups()
     if rhythm not in RHYTHMS:
-        raise ParseError(f"unknown rhythm {rhythm!r}")
+        hint = ""
+        if rhythm.lower() in {r.lower() for r in RHYTHMS}:
+            hint = " (rhythms are case sensitive, e.g. Fl, LFl, Iso)"
+        raise ParseError(f"unknown rhythm {rhythm!r}{hint}")
 
     groups = ()
     morse = None
@@ -104,7 +107,7 @@ def parse(text):
         if rhythm == "Mo":
             morse = arg.upper()
             if morse not in MORSE:
-                raise ParseError(f"no morse letter {arg!r}")
+                raise ParseError(f"no morse letter {arg!r} (only {''.join(MORSE)} so far)")
         elif rhythm in ("F", "Iso", "Al"):
             raise ParseError(f"{rhythm} can't have a group")
         else:
@@ -121,7 +124,8 @@ def parse(text):
     if rhythm == "Al":
         if al_colours is None:
             # allow "Al WR 15s" too
-            if rest and _split_colours(rest[0]) and len(_split_colours(rest[0])) > 1:
+            first = _split_colours(rest[0]) if rest else None
+            if first and len(first) > 1:
                 al_colours = rest.pop(0)
             else:
                 raise ParseError("Al needs at least two colours, like Al.WR")

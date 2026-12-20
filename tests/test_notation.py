@@ -49,8 +49,17 @@ def test_alternating():
 
 
 def test_extra_spaces_and_case_of_morse():
-    assert parse("  Fl (2)   W  10 s".replace("10 s", "10s")).groups == (2,)
+    assert parse("  Fl (2)   W  10s ").groups == (2,)
     assert parse("Mo(k) W 6s").morse == "K"
+
+
+def test_alternating_without_dot():
+    assert parse("Al WR 15s") == parse("Al.WR 15s")
+
+
+def test_lowercase_hint():
+    with pytest.raises(ParseError, match="case sensitive"):
+        parse("fl(2) w 10s")
 
 
 @pytest.mark.parametrize(
