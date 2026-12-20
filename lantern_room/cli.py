@@ -1,6 +1,8 @@
 import argparse
+import random
 import sys
 
+from . import quiz
 from .notation import ParseError, parse
 from .render import describe, render_strip
 from .timeline import TimelineError, build
@@ -21,9 +23,30 @@ def cmd_show(args):
     return 0
 
 
+def cmd_quiz(args):
+    kinds = [k.strip() for k in args.kinds.split(",") if k.strip()]
+    bad = [k for k in kinds if k not in quiz.KINDS]
+    if bad or not kinds:
+        print(f"error: unknown question kind(s): {', '.join(bad) or '(none)'}", file=sys.stderr)
+        return 2
+    rng = random.Random(args.seed)
+    print("Type your answer, ? for a hint (costs points), skip to give up.")
+    res = quiz.run_session(args.rounds, kinds, args.level, rng)
+    print()
+    print(f"Score: {res.score}   correct: {res.correct}/{res.asked}   best streak: {res.best_streak}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="lantern-room")
     sub = ap.add_subparsers(dest="cmd", required=True)
+
+    qp = sub.add_parser("quiz", help="practice session")
+    qp.add_argument("--rounds", type=int, default=10)
+    qp.add_argument("--kinds", default="decode,encode,watch")
+    qp.add_argument("--level", type=int, choices=[1, 2, 3], default=1)
+    qp.add_argument("--seed", type=int, default=None)
+    qp.set_defaults(func=cmd_quiz)
 
     sp = sub.add_parser("show", help="draw a light characteristic")
     sp.add_argument("notation", help='e.g. "Fl(2) W 10s"')
