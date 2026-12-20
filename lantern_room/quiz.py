@@ -26,6 +26,9 @@ LEVELS = {
 }
 
 
+GROUP_SIZES = {1: [1, 1, 2], 2: [1, 2, 3], 3: [1, 2, 3, 4]}
+
+
 def score_answer(kind, correct, elapsed, hints, streak):
     """streak is the number of correct answers in a row *before* this one."""
     if not correct:
@@ -48,7 +51,7 @@ def random_light(rng, level=1):
         period = None
         morse = None
         if rhythm in ("Fl", "LFl", "Oc"):
-            groups = (rng.choice([1, 1, 2, 3] if level > 1 else [1, 2, 3]),)
+            groups = (rng.choice(GROUP_SIZES[level]),)
             period = rng.choice(PERIODS)
         elif rhythm == "Iso":
             period = rng.choice([2, 4, 6, 8])
@@ -134,11 +137,12 @@ def make_question(kind, rng, level=1):
 
 
 def check_text(q, text):
-    try:
-        guess = parse(text)
-        return same_light(guess, q.answer)
-    except (ParseError, TimelineError):
-        return False
+    """True if text shows the same light as the answer.
+
+    Raises ParseError / TimelineError if text isn't a valid light at all, so
+    the caller can let the player try again instead of marking it wrong.
+    """
+    return same_light(parse(text), q.answer)
 
 
 @dataclass
@@ -178,7 +182,9 @@ def run_session(rounds, kinds=KINDS, level=1, rng=None, inp=input, out=print, cl
                     continue
                 hints += 1
                 if q.choices:
-                    wrong = [i for i in range(4) if i != q.right_choice and i not in eliminated]
+                    # decode questions don't use Question.hint(): a hint
+                    # crosses out one wrong answer instead
+                    wrong =[i for i in range(4) if i != q.right_choice and i not in eliminated]
                     gone = wrong[0]
                     eliminated.add(gone)
                     out(f"  it's not {gone + 1}")
@@ -194,7 +200,10 @@ def run_session(rounds, kinds=KINDS, level=1, rng=None, inp=input, out=print, cl
                     out("pick 1-4, ? for a hint or skip")
                     continue
             else:
-                ok = check_text(q, raw)
+                try:
+                    ok = check_text(q, raw)
+                except (ParseError, TimelineError) as e:
+                    out(f"  can't read that ({e}), try again")
         elapsed = clock() - started
         pts = score_answer(kind, ok, elapsed, hints, streak)
         res.asked += 1

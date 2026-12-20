@@ -3,7 +3,7 @@ import random
 import pytest
 
 from lantern_room import quiz
-from lantern_room.notation import parse
+from lantern_room.notation import ParseError, parse
 from lantern_room.timeline import build
 
 
@@ -54,7 +54,32 @@ def test_check_text_accepts_equivalent_notation():
     assert quiz.check_text(q, "Fl(1) W 5s")
     assert quiz.check_text(q, "Fl 5s")
     assert not quiz.check_text(q, "Fl W 6s")
-    assert not quiz.check_text(q, "garbage")
+    with pytest.raises(ParseError):
+        quiz.check_text(q, "garbage")
+
+
+def test_typo_lets_you_retry():
+    out = []
+    rng = random.Random(5)
+    peek = random.Random(5)
+    peek.choice(["encode"])
+    q = quiz.make_question("encode", peek, 1)
+    res = quiz.run_session(
+        1, kinds=["encode"], rng=rng, inp=scripted(["FL W 5s", q.answer.format()]), out=out.append, clock=lambda: 0.0
+    )
+    assert res.correct == 1
+    assert any("can't read" in line for line in out)
+
+
+def test_time_bonus_goes_through_session():
+    peek = random.Random(5)
+    peek.choice(["encode"])
+    q = quiz.make_question("encode", peek, 1)
+    ticks = iter([0.0, 3.0])
+    res = quiz.run_session(
+        1, kinds=["encode"], rng=random.Random(5), inp=scripted([q.answer.format()]), out=lambda s: None, clock=lambda: next(ticks)
+    )
+    assert res.score == 145
 
 
 def scripted(answers):
