@@ -183,8 +183,9 @@ class Result:
     hints_used: int = 0
 
 
-def run_session(rounds, kinds=KINDS, level=1, rng=None, inp=input, out=print, clock=time.monotonic, lights=None):
+def run_session(rounds, kinds=KINDS, level=1, rng=None, inp=None, out=print, clock=time.monotonic, lights=None):
     rng = rng or random.Random()
+    inp = inp or input
     if lights is None and "identify" in kinds:
         lights = load_lights()
     res = Result()
