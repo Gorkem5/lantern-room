@@ -29,6 +29,28 @@ def test_only_top_ten_kept(tmp_path):
     assert scores.add_score(entry(1), p) is None
 
 
+def test_corrupt_file_is_backed_up(tmp_path, capsys):
+    p = tmp_path / "s.json"
+    p.write_text("{not json")
+    assert scores.add_score(entry(5), p) == 1
+    assert (tmp_path / "s.json.bak").read_text() == "{not json"
+    assert len(scores.load_scores(p)) == 1
+    assert "unreadable" in capsys.readouterr().err
+
+
+def test_wrong_shape_is_backed_up(tmp_path):
+    p = tmp_path / "s.json"
+    p.write_text("{}")
+    assert scores.load_scores(p) == []
+    assert (tmp_path / "s.json.bak").exists()
+
+
+def test_no_tmp_file_left_behind(tmp_path):
+    p = tmp_path / "s.json"
+    scores.add_score(entry(5), p)
+    assert [x.name for x in tmp_path.iterdir()] == ["s.json"]
+
+
 def test_creates_parent_dir(tmp_path):
     p = tmp_path / "a" / "b" / "s.json"
     scores.add_score(entry(10), p, when=datetime(2026, 1, 2, 3, 4))

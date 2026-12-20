@@ -2,6 +2,7 @@
 
 import json
 import os
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -21,8 +22,20 @@ def load_scores(path=None):
     except FileNotFoundError:
         return []
     except json.JSONDecodeError:
+        data = None
+    if not _looks_ok(data):
+        # don't silently throw the old file away, the next save would overwrite it
+        backup = path.with_name(path.name + ".bak")
+        os.replace(path, backup)
+        print(f"warning: {path} was unreadable, moved to {backup}", file=sys.stderr)
         return []
     return data
+
+
+def _looks_ok(data):
+    return isinstance(data, list) and all(
+        isinstance(e, dict) and {"name", "score", "correct", "asked", "level", "date"} <= e.keys() for e in data
+    )
 
 
 def add_score(entry, path=None, when=None):
@@ -37,11 +50,13 @@ def add_score(entry, path=None, when=None):
     scores = scores[:KEEP]
     rank = None
     for i, e in enumerate(scores, 1):
-        if e is entry:
+        if e is entry:  # identity on purpose: equal scores are different runs
             rank = i
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(scores, f, indent=2)
+    os.replace(tmp, path)
     return rank
 
 
