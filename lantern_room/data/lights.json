@@ -16,5 +16,7 @@
   {"name": "Carrow Heads", "region": "Ronsay", "characteristic": "Fl(3) R 12s", "range_nm": 10, "height_m": 20},
   {"name": "Orm Island", "region": "Outer Teasel Isles", "characteristic": "Fl Y 6s", "range_nm": 7, "height_m": 13},
   {"name": "Quillin Mole", "region": "Westerhaven", "characteristic": "Q G", "range_nm": 5, "height_m": 7},
+  {"name": "Haskerness", "region": "Tolland Firth", "characteristic": "Fl(2+1) W 15s", "range_nm": 17, "height_m": 38},
+  {"name": "Cape Sorrel", "region": "North Wrenmark coast", "characteristic": "Q(6)+LFl W 15s", "range_nm": 10, "height_m": 16},
   {"name": "Saltpan Beacon", "region": "Marrow Bay", "characteristic": "Oc W 8s", "range_nm": 13, "height_m": 25}
 ]

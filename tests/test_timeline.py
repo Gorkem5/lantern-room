@@ -79,5 +79,25 @@ def test_does_not_fit():
         build(parse("Oc(3) W 4s"))
 
 
+def test_composite_flash():
+    assert spans("Fl(2+1) W 15s") == [(0.0, 1.0), (2.0, 3.0), (5.0, 6.0)]
+
+
+def test_composite_occulting():
+    assert spans("Oc(2+1) W 12s") == [(1.0, 2.0), (3.0, 5.0), (6.0, 12.0)]
+
+
+def test_quick_plus_long_flash():
+    s = spans("Q(6)+LFl W 15s")
+    assert len(s) == 7
+    assert s[5] == (5.0, 5.3)
+    assert s[6] == (7.0, 10.0)
+
+
+def test_composite_too_long():
+    with pytest.raises(TimelineError):
+        build(parse("Q(9)+LFl W 10s"))
+
+
 def test_long_flash_group():
     assert spans("LFl(2) W 20s") == [(0.0, 3.0), (4.0, 7.0)]

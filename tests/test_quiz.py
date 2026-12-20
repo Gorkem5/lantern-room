@@ -42,6 +42,15 @@ def test_random_lights_are_buildable():
             assert parse(c.format()) == c
 
 
+def test_level_three_has_composites():
+    rng = random.Random(4)
+    lights = [quiz.random_light(rng, 3) for _ in range(600)]
+    assert any(len(c.groups) > 1 for c in lights)
+    assert any(c.then for c in lights)
+    rng = random.Random(4)
+    assert not any(len(c.groups) > 1 or c.then for c in (quiz.random_light(rng, 2) for _ in range(300)))
+
+
 def test_decode_question_has_one_right_choice():
     rng = random.Random(7)
     for _ in range(50):

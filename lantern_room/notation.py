@@ -44,6 +44,7 @@ class Characteristic:
     colours: tuple = ("W",)
     period: float | None = None
     morse: str | None = None
+    then: str | None = None  # Q(6)+LFl: the trailing long flash
 
     def format(self):
         head = self.rhythm
@@ -51,6 +52,8 @@ class Characteristic:
             head += f"({self.morse})"
         elif self.groups and self.groups != (1,):
             head += "(" + "+".join(str(g) for g in self.groups) + ")"
+        if self.then:
+            head += "+" + self.then
         if self.rhythm == "Al":
             head += "." + "".join(self.colours)
             parts = [head]
@@ -87,14 +90,18 @@ def parse(text):
     if not text or not text.strip():
         raise ParseError("empty characteristic")
     text = re.sub(r"\s+\(", "(", text.strip())
+    text = re.sub(r"\s*\+\s*", "+", text)
     tokens = text.split()
     head = tokens[0]
     rest = tokens[1:]
 
-    m = re.fullmatch(r"([A-Za-z]+)(?:\(([^)]*)\))?(?:\.([A-Za-z]+))?", head)
+    m = re.fullmatch(r"([A-Za-z]+)(?:\(([^)]*)\))?(?:\+([A-Za-z]+))?(?:\.([A-Za-z]+))?", head)
     if not m:
         raise ParseError(f"can't read {head!r}")
-    rhythm, arg, al_colours = m.groups()
+    rhythm, arg, then, al_colours = m.groups()
+    if then is not None:
+        if rhythm not in ("Q", "VQ", "UQ") or then != "LFl":
+            raise ParseError(f"only Q(n)+LFl style lights can have a +{then} part")
     if rhythm not in RHYTHMS:
         hint = ""
         if rhythm.lower() in {r.lower() for r in RHYTHMS}:
@@ -111,12 +118,13 @@ def parse(text):
         elif rhythm in ("F", "Iso", "Al"):
             raise ParseError(f"{rhythm} can't have a group")
         else:
-            if not re.fullmatch(r"\d+", arg):
+            if not re.fullmatch(r"\d+(\+\d+)*", arg):
                 raise ParseError(f"bad group {arg!r}")
-            n = int(arg)
-            if n < 1:
+            groups = tuple(int(x) for x in arg.split("+"))
+            if min(groups) < 1:
                 raise ParseError("group must be at least 1")
-            groups = (n,)
+            if len(groups) > 1 and rhythm not in ("Fl", "LFl", "Oc"):
+                raise ParseError(f"{rhythm} can't have a composite group")
     if rhythm == "Mo" and morse is None:
         raise ParseError("Mo needs a letter, like Mo(A)")
 
@@ -170,4 +178,7 @@ def parse(text):
     if rhythm in ("Fl", "LFl", "Oc") and not groups:
         groups = (1,)
 
-    return Characteristic(rhythm, groups, colours, period, morse)
+    if then and not groups:
+        raise ParseError(f"{rhythm}+{then} needs a group, like {rhythm}(6)+{then}")
+
+    return Characteristic(rhythm, groups, colours, period, morse, then)
