@@ -1,0 +1,69 @@
+"""Text views of a light: an ASCII strip and a plain english description."""
+
+import math
+
+from .notation import COLOURS, RHYTHM_NAMES, Characteristic
+from .timeline import Timeline, build
+
+LIT = {"W": "#", "R": "R", "G": "G", "Y": "Y", "Bu": "B", "Vi": "V", "Or": "O"}
+
+
+def _seconds(p):
+    return f"{p:g} second" + ("" if p == 1 else "s")
+
+
+def describe(c: Characteristic) -> str:
+    colour_names = [COLOURS[x] for x in c.colours]
+    if c.rhythm == "F":
+        return f"Fixed {colour_names[0]} light"
+    if c.rhythm == "Al":
+        cols = " and ".join(colour_names) if len(colour_names) == 2 else ", ".join(colour_names[:-1]) + " and " + colour_names[-1]
+        return f"Alternating {cols}, every {_seconds(c.period)}"
+    if c.rhythm == "Mo":
+        return f"Morse code '{c.morse}', {colour_names[0]}, every {_seconds(c.period)}"
+    if c.rhythm == "Iso":
+        return f"Isophase {colour_names[0]}, {_seconds(c.period)} (equal light and dark)"
+
+    name = RHYTHM_NAMES[c.rhythm]
+    grouped = bool(c.groups) and c.groups != (1,)
+    if grouped:
+        name = "group " + name
+        name = name[0].upper() + name[1:] + " (" + "+".join(str(g) for g in c.groups) + ")"
+    else:
+        name = name[0].upper() + name[1:]
+    out = f"{name}, {colour_names[0]}"
+    if c.period is not None:
+        out += f", every {_seconds(c.period)}"
+    return out
+
+
+def _auto_res(tl: Timeline):
+    marks = {0.0, tl.period}
+    for s in tl.segments:
+        marks.add(s.start)
+        marks.add(s.end)
+    g = 0
+    for m in marks:
+        g = math.gcd(g, int(round(m * 1000)))
+    g = max(g, 50)
+    # split further if the cells would be coarser than half a second
+    k = math.ceil(g / 500)
+    return g / k / 1000
+
+
+def render_strip(tl: Timeline, cycles=None, res=None) -> str:
+    """One char per `res` seconds, '.' for dark, '|' between cycles."""
+    if res is None:
+        res = _auto_res(tl)
+    if cycles is None:
+        cycles = max(1, math.ceil(8 / tl.period))
+    cells = int(round(tl.period / res))
+    one = []
+    for i in range(cells):
+        col = tl.colour_at((i + 0.5) * res)
+        one.append("." if col is None else LIT[col])
+    return "|".join("".join(one) for _ in range(cycles))
+
+
+def strip_for(c: Characteristic, **kw) -> str:
+    return render_strip(build(c), **kw)
