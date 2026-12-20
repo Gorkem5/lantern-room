@@ -124,6 +124,8 @@ def _identify_question(rng, lights):
     """Pick a light from the list and three others that look different."""
     target = rng.choice(lights)
     others = [l for l in lights if l is not target and not same_light(l.characteristic, target.characteristic)]
+    if len(others) < 3:
+        raise ValueError("identify questions need at least 4 lights that look different from each other")
     picks = rng.sample(others, 3) + [target]
     rng.shuffle(picks)
     prompt = (
