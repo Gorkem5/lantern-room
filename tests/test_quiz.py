@@ -3,6 +3,7 @@ import random
 import pytest
 
 from lantern_room import quiz
+from lantern_room.lights import load_lights
 from lantern_room.notation import ParseError, parse
 from lantern_room.timeline import build
 
@@ -106,10 +107,11 @@ def test_session_perfect_run_with_cheating_inputs():
     # peek at the answers by replaying the same seed
     rng = random.Random(11)
     peek = random.Random(11)
+    lights = load_lights()
     answers = []
     for _ in range(4):
         kind = peek.choice(list(quiz.KINDS))
-        q = quiz.make_question(kind, peek, 1)
+        q = quiz.make_question(kind, peek, 1, lights)
         answers.append(str(q.right_choice + 1) if q.choices else q.answer.format())
     res = quiz.run_session(4, rng=rng, inp=scripted(answers), out=lambda s: None, clock=lambda: 0.0)
     assert res.correct == 4
