@@ -1,0 +1,20 @@
+[
+  {"name": "Skerry Mor Light", "region": "Outer Teasel Isles", "characteristic": "Fl(2) W 10s", "range_nm": 18, "height_m": 34},
+  {"name": "Cape Wrenmark", "region": "North Wrenmark coast", "characteristic": "Fl W 5s", "range_nm": 14, "height_m": 27},
+  {"name": "Tolland Head", "region": "Tolland Firth", "characteristic": "Oc(2) W 12s", "range_nm": 16, "height_m": 41},
+  {"name": "Gannet Rock", "region": "Outer Teasel Isles", "characteristic": "LFl W 15s", "range_nm": 20, "height_m": 52},
+  {"name": "Hollin Sound Breakwater", "region": "Hollin Sound", "characteristic": "Fl R 4s", "range_nm": 5, "height_m": 9},
+  {"name": "Marrow Point", "region": "Marrow Bay", "characteristic": "Iso W 6s", "range_nm": 12, "height_m": 22},
+  {"name": "Pellan Spit", "region": "Marrow Bay", "characteristic": "Q(3) W 10s", "range_nm": 9, "height_m": 12},
+  {"name": "Duncarrow", "region": "Tolland Firth", "characteristic": "Fl(3) W 20s", "range_nm": 22, "height_m": 60},
+  {"name": "Westerhaven Pierhead", "region": "Westerhaven", "characteristic": "Iso G 4s", "range_nm": 6, "height_m": 8},
+  {"name": "St Ebba's Ledge", "region": "North Wrenmark coast", "characteristic": "Mo(A) W 8s", "range_nm": 11, "height_m": 18},
+  {"name": "Ronsay Narrows", "region": "Ronsay", "characteristic": "Al.WR 15s", "range_nm": 15, "height_m": 29},
+  {"name": "Little Crake", "region": "Hollin Sound", "characteristic": "F R", "range_nm": 3, "height_m": 6},
+  {"name": "Brannock Light", "region": "Westerhaven", "characteristic": "Oc G 4s", "range_nm": 7, "height_m": 15},
+  {"name": "Eelmouth Bar", "region": "Marrow Bay", "characteristic": "VQ(3) W 5s", "range_nm": 8, "height_m": 11},
+  {"name": "Carrow Heads", "region": "Ronsay", "characteristic": "Fl(3) R 12s", "range_nm": 10, "height_m": 20},
+  {"name": "Orm Island", "region": "Outer Teasel Isles", "characteristic": "Fl Y 6s", "range_nm": 7, "height_m": 13},
+  {"name": "Quillin Mole", "region": "Westerhaven", "characteristic": "Q G", "range_nm": 5, "height_m": 7},
+  {"name": "Saltpan Beacon", "region": "Marrow Bay", "characteristic": "Oc W 8s", "range_nm": 13, "height_m": 25}
+]
