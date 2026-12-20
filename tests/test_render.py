@@ -39,6 +39,8 @@ def test_describe():
     assert describe(parse("Mo(A) W 8s")) == "Morse code 'A', white, every 8 seconds"
     assert describe(parse("Iso G 4s")).startswith("Isophase green, 4 seconds")
     assert describe(parse("Q W")) == "Quick flashing, white"
+    assert describe(parse("Fl(2+1) W 15s")) == "Group flashing (2+1), white, every 15 seconds"
+    assert describe(parse("Q(6)+LFl W 15s")) == "Group quick flashing (6) followed by a long flash, white, every 15 seconds"
 
 
 def test_show_command(capsys):

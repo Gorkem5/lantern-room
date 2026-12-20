@@ -9,6 +9,8 @@ Conventions (real lights vary, these are just what the trainer uses):
   UQ    0.1s on / 0.1s off
   Mo    dot 0.5s, dash 1.5s, 0.5s between elements
   Iso   half the period lit, half dark
+  Fl(2+1)  groups are separated by 2s of dark (Oc: 2s of light)
+  Q(6)+LFl 1s extra dark after the quick flashes, then one long flash
   Al    each colour gets an equal share of the period
   F     one segment, period reported as 1s
 """
@@ -115,6 +117,10 @@ def build(c: Characteristic) -> Timeline:
         for i in range(c.groups[0]):
             events.append((on, True))
             events.append((off, False))
+        if c.then:
+            # Q(6)+LFl: a bit of extra dark, then one long flash
+            events.append((GAP, False))
+            events.append((LONG_FLASH, True))
         return _with_dark_rest(events, colour, c.period)
 
     if c.rhythm == "Mo":
@@ -132,7 +138,9 @@ def build(c: Characteristic) -> Timeline:
 
     if c.rhythm == "Oc":
         events = []
-        for n in c.groups:
+        for gi, n in enumerate(c.groups):
+            if gi > 0:
+                events.append((GROUP_GAP, True))
             for i in range(n):
                 events.append((ECLIPSE, False))
                 if i < n - 1:

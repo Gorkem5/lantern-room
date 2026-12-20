@@ -36,6 +36,8 @@ def describe(c: Characteristic) -> str:
         name = name[0].upper() + name[1:] + " (" + "+".join(str(g) for g in c.groups) + ")"
     else:
         name = name[0].upper() + name[1:]
+    if c.then:
+        name += " followed by a long flash"
     out = f"{name}, {colour_names[0]}"
     if c.period is not None:
         out += f", every {_seconds(c.period)}"

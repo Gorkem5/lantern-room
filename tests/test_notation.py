@@ -43,6 +43,28 @@ def test_quick_period_rules():
         parse("VQ W 10s")
 
 
+def test_composite_group():
+    c = parse("Fl(2+1) W 15s")
+    assert c.groups == (2, 1)
+    assert c.format() == "Fl(2+1) W 15s"
+    assert parse("Fl(2 + 1) W 15s") == c
+    assert parse("Oc(3+2) W 20s").groups == (3, 2)
+
+
+def test_quick_plus_long_flash():
+    c = parse("Q(6)+LFl W 15s")
+    assert c.then == "LFl"
+    assert c.groups == (6,)
+    assert c.format() == "Q(6)+LFl W 15s"
+    assert parse("VQ(3) + LFl 10s").then == "LFl"
+
+
+@pytest.mark.parametrize("bad", ["Q+LFl W 15s", "Fl(2)+LFl W 10s", "Q(6)+Fl W 15s", "Q(2+1) W 10s", "Fl(2+) W 10s", "Fl(2+0) W 10s"])
+def test_bad_composites(bad):
+    with pytest.raises(ParseError):
+        parse(bad)
+
+
 def test_morse():
     c = parse("Mo(A) W 8s")
     assert c.morse == "A"
